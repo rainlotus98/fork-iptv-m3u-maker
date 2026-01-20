@@ -43,12 +43,12 @@ class Iptv (object):
         sql = """SELECT * FROM
             (SELECT * FROM %s WHERE online = 1 ORDER BY delay DESC) AS delay
             GROUP BY LOWER(delay.title)
-            HAVING delay.title != '' and delay.title != 'CCTV-' AND delay.delay < 500
+            HAVING delay.title != '' and delay.title != 'CCTV-' AND delay.delay < 50000
             ORDER BY level ASC, length(title) ASC, title ASC
             """ % (self.DB.table)
         result = self.DB.query(sql)
 
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)).replace('python', 'http'), 'tv.m3u'), 'w') as f:
+        with open(os.path.join('http'.join(os.path.dirname(os.path.abspath(__file__)).rsplit('python', 1)), 'tv.m3u'), 'w', encoding='utf-8') as f:
             f.write("#EXTM3U\n")
             for item in result :
                 className = '其他频道'
@@ -69,12 +69,19 @@ class Iptv (object):
     def outJson (self) :
         self.T.logger("正在生成Json文件")
         
+        # 去除关于时延的限制
         sql = """SELECT * FROM
             (SELECT * FROM %s WHERE online = 1 ORDER BY delay DESC) AS delay
             GROUP BY LOWER(delay.title)
-            HAVING delay.title != '' and delay.title != 'CCTV-' AND delay.delay < 500
+            HAVING delay.title != '' and delay.title != 'CCTV-'
             ORDER BY level ASC, length(title) ASC, title ASC
             """ % (self.DB.table)
+        # sql = """SELECT * FROM
+        #     (SELECT * FROM %s WHERE online = 1 ORDER BY delay DESC) AS delay
+        #     GROUP BY LOWER(delay.title)
+        #     HAVING delay.title != '' and delay.title != 'CCTV-' AND delay.delay < 500
+        #     ORDER BY level ASC, length(title) ASC, title ASC
+        #     """ % (self.DB.table)
         result = self.DB.query(sql)
 
         fmtList = {
@@ -102,7 +109,7 @@ class Iptv (object):
 
         jsonStr = json.dumps(fmtList)
 
-        with open( os.path.join(os.path.dirname(os.path.abspath(__file__)).replace('python', 'http'), 'tv.json'), 'w') as f:
+        with open( os.path.join('http'.join(os.path.dirname(os.path.abspath(__file__)).rsplit('python', 1)), 'tv.json'), 'w', encoding='utf-8') as f:
             f.write(jsonStr)
 
 if __name__ == '__main__':

@@ -200,10 +200,10 @@ class Tools (object) :
         #     return 0
 
     def logger (self, txt, new = False) :
-        filePath = os.path.join(os.path.dirname(os.path.abspath(__file__)).replace('python', 'http'), 'log.txt')
+        filePath = os.path.join('http'.join(os.path.dirname(os.path.abspath(__file__)).rsplit('python', 1)), 'log.txt')
         if new :
             typ = 'w'
         else :
             typ = 'a'
-        with open(filePath, typ) as f: 
+        with open(filePath, typ, encoding='utf-8') as f: 
             f.write(time.strftime("%Y/%m/%d %H:%M:%S", time.localtime()) + ": " + txt + "\r\n")

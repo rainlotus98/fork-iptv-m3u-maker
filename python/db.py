@@ -9,7 +9,7 @@ import time
 class DataBase (object) :
 
     def __init__ (self) :
-        self.dbAddress = os.path.dirname(os.path.abspath(__file__)).replace('python', 'database')
+        self.dbAddress = 'database'.join(os.path.dirname(os.path.abspath(__file__)).rsplit('python', 1))
 
         self.table = 'lists'
 
@@ -26,7 +26,7 @@ class DataBase (object) :
         try:
             if not os.path.exists(self.dbAddress) :
                 os.makedirs(self.dbAddress)
-            self.dbAddress += 'db.sqlite3'
+            self.dbAddress = os.path.join(self.dbAddress, 'db.sqlite3')
             self.conn = sqlite3.connect(self.dbAddress)
             self.cur = self.conn.cursor()
             return True
